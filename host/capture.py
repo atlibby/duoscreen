@@ -17,3 +17,8 @@ def receive_frame(connection):
     data = connection.recv(1024)
     frame = np.frombuffer(data, dtype=np.uint8)
     return frame
+
+if __name__ == "__main__":
+    frame = capture_frame()
+    print(f"Type of frame: {frame.type}")
+    print(f"Dimensions of frame: {frame.shape}")
