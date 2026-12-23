@@ -14,7 +14,27 @@ def capture_frame(monitor_index=1):
     return bgr_array
 
 def encode_frame(frame):
-    return np.array(frame)
+    # TODO: implement jpeg compression
+
+    '''create a list of JPEG encoding parameters
+            include jpeg quality identifier
+            include desired quality value
+        
+       call opencv's image encoding function
+            specify jpeg as the image format
+            pass the frame
+            pass the encoding parameters
+        
+        store the returned success indicator
+        store the returned compressed image buffer
+        
+        if encoding was unsuccessful:
+            raise exception
+        
+        convert compressed buffer into python bytes
+        
+        return bytes'''
+    pass
 
 def send_frame(connection, frame):
     connection.sendall(frame.tobytes())
