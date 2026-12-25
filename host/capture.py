@@ -1,8 +1,8 @@
-# TODO: import module for converting monitor/screen activity data as numpy array
 import numpy as np
 import cv2
 from pathlib import Path
 from mss import MSS
+
 
 def capture_frame(monitor_index=1):
     with MSS() as sct:
@@ -13,41 +13,45 @@ def capture_frame(monitor_index=1):
 
     return bgr_array
 
-def encode_frame(frame):
-    # TODO: implement jpeg compression
 
-    '''create a list of JPEG encoding parameters
-            include jpeg quality identifier
-            include desired quality value
-        
-       call opencv's image encoding function
-            specify jpeg as the image format
-            pass the frame
-            pass the encoding parameters
-        
-        store the returned success indicator
-        store the returned compressed image buffer
-        
-        if encoding was unsuccessful:
-            raise exception
-        
-        convert compressed buffer into python bytes
-        
-        return bytes'''
-    pass
+def encode_frame(frame):
+    
+    encode_params = [cv2.IMWRITE_JPEG_QUALITY, 90]
+
+    success, encoded_image = cv2.imencode('.jpg', frame, encode_params)
+
+    if not success:
+        raise RuntimeError("JPEG encoding failed")
+    
+    encoded_image.tobytes()
+
+    return encoded_image
+
 
 def send_frame(connection, frame):
     connection.sendall(frame.tobytes())
+
 
 def receive_frame(connection):
     data = connection.recv(1024)
     frame = np.frombuffer(data, dtype=np.uint8)
     return frame
 
+
 if __name__ == "__main__":
     frame = capture_frame()
-    #print(f"Type of frame: {frame.type}")
+    encoded_frame = encode_frame(frame)
+    encoded_bytes = encoded_frame.nbytes
+    frame_bytes = frame.nbytes
+    comp_ratio = frame_bytes/encoded_bytes
+    reduc = (1-(encoded_bytes/frame_bytes)) * 100
+
     print(f"Dimensions of frame: {frame.shape}")
     print(f"Dtype of frame: {frame.dtype}")
     print(f"Number of bytes in frame: {frame.nbytes}")
+    print(f"Number of encoded bytes: {encoded_frame.nbytes}")
+    print(f"Compression ratio: {comp_ratio}")
+    print(f"Size reduction: {reduc}")
+
     cv2.imwrite("test_image.png", frame)
+
