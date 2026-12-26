@@ -10,17 +10,17 @@ def detect_platform():
     os_name = plat.system()
     os_release = plat.platform()
 
-    if os_name == "Windows":
+    if os_name.lower() == "windows":
         return "windows"
     
-    elif os_name == "Linux":
-        if "microsoft" in os_release:
+    elif os_name.lower() == "linux":
+        if "microsoft" in os_release.lower():
             return "wsl"
         
         else:
             return "linux"
 
-    elif os_name == "Darwin":
+    elif os_name.lower() == "darwin":
         return "macos"
 
     else:
