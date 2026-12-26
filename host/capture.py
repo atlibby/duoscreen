@@ -20,6 +20,12 @@ def detect_platform():
         else:
             return "linux"
 
+    elif os_name == "Darwin":
+        return "macos"
+
+    else:
+        return "unsupported"
+
 
 def capture_frame(monitor_index=1):
 
