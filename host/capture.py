@@ -2,9 +2,27 @@ import numpy as np
 import cv2
 from pathlib import Path
 from mss import MSS
+import platform as plat
+
+
+def detect_platform():
+    
+    os_name = plat.system()
+    os_release = plat.platform()
+
+    if os_name == "Windows":
+        return "windows"
+    
+    elif os_name == "Linux":
+        if "microsoft" in os_release:
+            return "wsl"
+        
+        else:
+            return "linux"
 
 
 def capture_frame(monitor_index=1):
+
     with MSS() as sct:
         monitor = sct.monitors[monitor_index]
         screenshot = sct.grab(monitor)
@@ -14,33 +32,36 @@ def capture_frame(monitor_index=1):
     return bgr_array
 
 
-def encode_frame(frame):
+def encode_frame(frame, quality):
     
-    encode_params = [cv2.IMWRITE_JPEG_QUALITY, 90]
-
+    encode_params = [cv2.IMWRITE_JPEG_QUALITY, quality]
     success, encoded_image = cv2.imencode('.jpg', frame, encode_params)
 
     if not success:
         raise RuntimeError("JPEG encoding failed")
     
-    encoded_image.tobytes()
+    byte_img = encoded_image.tobytes()
+    byte_arr = np.array(byte_img)
 
-    return encoded_image
+    return byte_arr
 
 
 def send_frame(connection, frame):
+
     connection.sendall(frame.tobytes())
 
 
 def receive_frame(connection):
+
     data = connection.recv(1024)
     frame = np.frombuffer(data, dtype=np.uint8)
     return frame
 
 
 if __name__ == "__main__":
+
     frame = capture_frame()
-    encoded_frame = encode_frame(frame)
+    encoded_frame = encode_frame(frame, 90)
     encoded_bytes = encoded_frame.nbytes
     frame_bytes = frame.nbytes
     comp_ratio = frame_bytes/encoded_bytes
@@ -54,4 +75,7 @@ if __name__ == "__main__":
     print(f"Size reduction: {reduc}")
 
     cv2.imwrite("test_image.png", frame)
+
+    print(plat.system())
+    print(plat.release())
 
