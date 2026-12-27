@@ -47,9 +47,28 @@ def encode_frame(frame, quality):
         raise RuntimeError("JPEG encoding failed")
     
     byte_img = encoded_image.tobytes()
-    byte_arr = np.array(byte_img)
 
-    return byte_arr
+    return byte_img
+
+
+def decode_frame(encoded_frame):
+    
+    encoded_numpy = np.array(encoded_frame, dtype=np.uint8)
+    
+    decoded_img = cv2.imdecode(encoded_numpy, cv2.IMREAD_COLOR)
+    
+    if decoded_img is not None:
+        cv2.imwrite("test_output.jpg", decoded_img)
+
+    else:
+        raise RuntimeError
+
+    return decoded_img
+
+
+def save_bytes(encoded_frame, quality):
+    bytes_written = Path(f"test_image_{quality}.jpg").write_bytes(encoded_frame)
+    return bytes_written
 
 
 def send_frame(connection, frame):
@@ -67,8 +86,9 @@ def receive_frame(connection):
 if __name__ == "__main__":
 
     frame = capture_frame()
-    encoded_frame = encode_frame(frame, 90)
-    encoded_bytes = encoded_frame.nbytes
+    quality = 90
+    encoded_frame = encode_frame(frame, quality)
+    encoded_bytes = len(encoded_frame)
     frame_bytes = frame.nbytes
     comp_ratio = frame_bytes/encoded_bytes
     reduc = (1-(encoded_bytes/frame_bytes)) * 100
@@ -76,11 +96,13 @@ if __name__ == "__main__":
     print(f"Dimensions of frame: {frame.shape}")
     print(f"Dtype of frame: {frame.dtype}")
     print(f"Number of bytes in frame: {frame.nbytes}")
-    print(f"Number of encoded bytes: {encoded_frame.nbytes}")
+    print(f"Number of encoded bytes: {encoded_bytes}")
     print(f"Compression ratio: {comp_ratio}")
     print(f"Size reduction: {reduc}")
 
-    cv2.imwrite("test_image.png", frame)
+    # replace with save_bytes(encoded_frame, quality)
+    #cv2.imwrite(f"test_image_{quality}.jpg", encoded_frame)
+    save_bytes(encoded_frame, quality)
 
     print(plat.system())
     print(plat.release())
